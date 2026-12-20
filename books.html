@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fictionalogy bookstore</title>
+<meta name="claude:search" content="A demo online bookstore under the Fictionalogy name. Shoppers browse books by genre, search by title or author, read author pages, see price, ratings, reader reviews and comments, add to cart, apply a voucher, check out with cash on delivery and track orders. There is a delivery page, a contact form and an admin panel for books, orders and messages.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: teal top bar with search and links, genre strip, then book grid; book page pairs a cover with details, then editorial review, reader reviews and comments; admin is tabbed. */
+:root{
+  --bg:#f4f6f5; --surface:#ffffff; --fg:#17211e; --muted:#5a6863; --line:#dce3e0;
+  --accent:#0b6e63; --accent-fg:#ffffff; --sale:#c2410c; --hi:#f0b429; --ok:#16794a; --tile:#e6f0ee;
+  --display:'Fraunces',Georgia,'Times New Roman',serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0f1513;--surface:#161e1b;--fg:#e8eeeb;--muted:#99a8a2;--line:#26322e;--accent:#4cc3b0;--accent-fg:#06201b;--sale:#ff9a62;--hi:#f0c04a;--ok:#6fd49a;--tile:#1b2824;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1513;--surface:#161e1b;--fg:#e8eeeb;--muted:#99a8a2;--line:#26322e;--accent:#4cc3b0;--accent-fg:#06201b;--sale:#ff9a62;--hi:#f0c04a;--ok:#6fd49a;--tile:#1b2824;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto}
+.topbar{background:var(--accent);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.bar{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0}
+.logo{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--accent-fg);text-decoration:none}
+.logo small{font-family:var(--body);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin-left:8px;opacity:.85}
+.bar form{flex:1 1 240px;display:flex;gap:6px}
+.bar input{border:0}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.links a{color:var(--accent-fg);text-decoration:none;font-weight:500;font-size:.9rem}
+.links a:hover{text-decoration:underline}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.cats a{white-space:nowrap;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:.88rem;font-weight:500}
+.cats a.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance}
+h1{font-size:1.8rem;margin:0 0 10px}h2{font-size:1.35rem;margin:0 0 10px}h3{font-size:1.05rem;margin:0 0 8px}
+main{padding:14px 0 48px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:6px;padding:16px 18px;margin:10px 0 16px}
+.hero h1{margin:0;font-size:1.5rem}
+.tool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.tool select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative;min-width:0}
+.cov{--h:180;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;background:linear-gradient(160deg,hsl(var(--h) 42% 34%),hsl(calc(var(--h) + 35) 48% 18%));color:#fff;padding:12% 11%;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;position:relative;box-shadow:inset 6px 0 0 rgba(0,0,0,.22);overflow:hidden}
+.cov .ct{font-family:var(--display);font-weight:700;font-size:clamp(.95rem,2.2vw,1.2rem);line-height:1.15}
+.cov .ca{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.cov.big .ct{font-size:clamp(1.3rem,4vw,2rem)}.cov.big .ca{font-size:.85rem}
+.nm{color:var(--fg);text-decoration:none;font-weight:600;font-size:.92rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.au{color:var(--muted);font-size:.82rem;text-decoration:none}
+.price{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--accent)}
+.old{color:var(--muted);text-decoration:line-through;font-size:.82rem;margin-left:6px}
+.off{position:absolute;top:8px;right:8px;background:var(--sale);color:#fff;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:4px;z-index:1}
+.heart{position:absolute;top:18px;left:18px;background:var(--surface);border:1px solid var(--line);color:var(--muted);width:30px;height:30px;padding:0;border-radius:50%;font-size:.95rem;line-height:1;z-index:1}
+.heart.on{color:var(--sale);border-color:var(--sale)}
+.meta{color:var(--muted);font-size:.83rem}
+.rate{color:#a87400;font-size:.83rem;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+input,textarea,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:90px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+label{display:block;font-size:.83rem;font-weight:600;margin:12px 0 4px}
+button,.btn{font:inherit;font-weight:600;font-size:.9rem;border-radius:6px;padding:9px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.bar button{background:var(--hi);border-color:var(--hi);color:#2a2100}
+button.ghost,.btn.ghost{background:transparent;color:var(--accent)}
+button.danger{background:transparent;color:var(--sale);border-color:var(--sale)}
+button.sm{padding:4px 10px;font-size:.8rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.pd{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:800px){.two,.pd,.g2{grid-template-columns:minmax(0,1fr)}.pd .cov{max-width:260px}}
+.line{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .cov{width:54px;flex:none;padding:6px;font-size:0}
+.line .cov .ct,.line .cov .ca{display:none}
+.line .grow{flex:1;min-width:0}
+.fb{padding:12px 0;border-bottom:1px solid var(--line)}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{padding:2px 10px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.sum .t{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700;font-size:1.1rem}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.pill.Delivered{color:var(--ok);border-color:var(--ok)}
+.pill.Cancelled{color:var(--sale);border-color:var(--sale)}
+.pill.Pending,.pill.Packed,.pill.Shipped{color:var(--accent);border-color:var(--accent)}
+.edit{border-left:3px solid var(--hi);padding:2px 0 2px 14px;margin:4px 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{background:transparent;color:var(--fg);border-color:var(--line)}
+.tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font-family:var(--display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.n{font-variant-numeric:tabular-nums}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.info{max-width:70ch}.info p,.info li{margin:0 0 .8em}
+.authors{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:.9rem;z-index:20}
+footer{border-top:1px solid var(--line);padding:20px 0 36px;color:var(--muted);font-size:.85rem}
+
+body{margin:0}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="bar" id="hdr"></div></div>
+<div class="wrap">
+  <div id="cats" class="cats"></div>
+  <main id="view"></main>
+  <footer>Fictionalogy bookstore is a practice site. Books, authors, prices and contact details are made up. No payment is taken and nothing is delivered.</footer>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+var KEY = 'fictionalogy-books-demo-v1';
+var GENRES = [['fiction', 'Fiction'], ['mystery', 'Mystery'], ['romance', 'Romance'], ['fantasy', 'Fantasy'], ['poetry', 'Poetry'], ['nonfiction', 'Non-fiction'], ['kids', 'Kids']];
+var BIG = ['karachi', 'lahore', 'islamabad', 'rawalpindi'];
+
+function seed() {
+  var A = [
+    ['Hira Qureshi', 'Novelist from Karachi who writes quiet stories about harbours, families and things left unsaid.'],
+    ['Daniyal Farooqi', 'Former court reporter turned mystery writer. His plots are built from small, real details.'],
+    ['Selene Marlowe', 'Fantasy author known for slow-burning worlds and morally grey heroes.'],
+    ['Omar Siddiqui', 'Poet and teacher. His verses are short, plain and easy to carry around in your head.'],
+    ['Rida Hashmi', 'Writes warm romances set during Pakistani wedding seasons and monsoon months.'],
+    ['Anika Rao', 'Writing coach who helps first-time authors finish what they start.'],
+    ['Zoya Malik', 'Children\'s author. Her picture-led stories are written to be read aloud at bedtime.']
+  ];
+  // title, author#, genre, price, old, stock, rating, count, pages, language, year, hue, description, editorial review
+  var B = [
+    ['The Lighthouse That Moved', 1, 'fiction', 1450, 1800, 24, 4.6, 182, 248, 'English', 2025, 190, 'A village notices its lighthouse drifting a few steps each night. The keeper decides to follow it.', 'A gentle, strange novel that rewards slow reading. The last chapter is the best thing she has written.'],
+    ['Salt Road', 1, 'fiction', 1250, 1500, 18, 4.2, 96, 312, 'English', 2023, 205, 'Two cousins cross the country by road to settle a family house, and an old argument.', 'Uneven in the middle, but the dialogue is sharp and the ending lands.'],
+    ['The Midnight Ledger', 2, 'mystery', 1550, 1950, 30, 4.5, 241, 336, 'English', 2024, 270, 'An accountant finds a second set of books in a closed bank. Someone wants them back.', 'A tidy puzzle with fair clues. Easy to read in two evenings.'],
+    ['Seven Keys, One Door', 2, 'mystery', 1350, 1650, 14, 4.0, 77, 280, 'English', 2022, 255, 'Seven tenants, seven keys and one locked door nobody will talk about.', 'Fun premise. You may guess the culprit early, but the road there is enjoyable.'],
+    ['Ashes of the Ninth Kingdom', 3, 'fantasy', 1950, 2400, 20, 4.7, 410, 528, 'English', 2025, 20, 'A cartographer discovers that her maps change the land they describe.', 'Big, patient worldbuilding with a clever magic system. Clear the weekend.'],
+    ['The Glass Orchard', 3, 'fantasy', 1650, 2100, 9, 4.3, 133, 360, 'English', 2023, 310, 'In an orchard of glass trees, every harvest costs the town a memory.', 'Short for the genre and beautifully strange. A good first fantasy for new readers.'],
+    ['Rain on the Last Bus', 4, 'poetry', 750, 950, 35, 4.4, 88, 96, 'English', 2024, 215, 'Sixty short poems about commutes, night shifts and going home.', 'Plain words, big feeling. Keep it in your bag.'],
+    ['Chhoti Raatein', 4, 'poetry', 650, 850, 28, 4.1, 52, 88, 'Urdu', 2021, 340, 'Nazmein jo raat ke aakhri pehar mein likhi gayin. Urdu collection.', 'Simple, honest verses. Perfect for a quiet evening.'],
+    ['Letters After Monsoon', 5, 'romance', 1150, 1450, 40, 4.3, 164, 270, 'English', 2024, 335, 'Two strangers keep missing each other across one very wet season.', 'Cosy and well paced. Comfort reading in the best sense.'],
+    ['The Wedding Season', 5, 'romance', 1050, 1350, 22, 3.9, 71, 244, 'English', 2022, 350, 'Four weddings, three families and one wedding planner who never gets a day off.', 'Light and funny. The side characters steal the book.'],
+    ['Finish the First Draft', 6, 'nonfiction', 1350, 1700, 31, 4.5, 305, 210, 'English', 2025, 160, 'A practical plan for getting from page one to the end of a manuscript.', 'The most useful writing guide we have read this year. Short chapters, real exercises.'],
+    ['The 300-Word Habit', 6, 'nonfiction', 950, 1250, 45, 4.2, 119, 150, 'English', 2023, 145, 'How a tiny daily word count builds a book without burning you out.', 'Quick and motivating. Read it, then go write.'],
+    ['Bina and the Moon Kite', 7, 'kids', 850, 1100, 38, 4.8, 276, 40, 'English', 2024, 45, 'Bina builds a kite so big it can reach the moon. Illustrated, for ages 4 to 7.', 'A bedtime favourite. The pictures carry half the story.'],
+    ['The Cat Who Counted Stars', 7, 'kids', 800, 1050, 26, 4.6, 140, 36, 'English', 2022, 230, 'A curious cat learns to count by looking up at night. Illustrated, ages 3 to 6.', 'Gentle, rhythmic and good for early counting practice.']
+  ];
+  return {
+    authors: A.map(function (a, i) { return { id: i + 1, name: a[0], bio: a[1] }; }),
+    books: B.map(function (b, i) { return { id: i + 1, title: b[0], aid: b[1], genre: b[2], price: b[3], old: b[4], stock: b[5], rating: b[6], count: b[7], pages: b[8], lang: b[9], year: b[10], hue: b[11], desc: b[12], edit: b[13] }; }),
+    users: [{ id: 1, name: 'Admin', email: 'admin@demo.pk', pass: 'admin123', role: 'admin' }],
+    reviews: [
+      { id: 1, bid: 1, name: 'Ayesha', rating: 5, text: 'I cried at the ending and I am not sorry. Beautiful book.', date: '2026-12-10' },
+      { id: 2, bid: 1, name: 'Hamza', rating: 4, text: 'Slow start, but worth it. The keeper is unforgettable.', date: '2026-12-14' },
+      { id: 3, bid: 5, name: 'Sana', rating: 5, text: 'The maps idea is brilliant. Cannot wait for the sequel.', date: '2026-12-12' }
+    ],
+    comments: [
+      { id: 1, bid: 1, name: 'Bilal', text: 'Is there an Urdu edition planned?', date: '2026-12-15' },
+      { id: 2, bid: 11, name: 'Maryam', text: 'Do the exercises need a notebook or can I do them on my phone?', date: '2026-12-16' }
+    ],
+    messages: [], orders: [], cart: [], wish: [], voucher: '', uid: null,
+    nextOrder: 1001, nextBook: 15, nextUser: 2, nextReview: 4, nextComment: 3, nextAuthor: 8, nextMsg: 1
+  };
+}
+var S = load();
+function load() { try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (x) {} return seed(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {} }
+
+var q = '', sort = 'pop', adminTab = 'over', editing = null, afterLogin = null;
+
+function e(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function $(s) { return document.querySelector(s); }
+function money(n) { return 'Rs ' + Number(n).toLocaleString('en-US'); }
+function disc(b) { return b.old > b.price ? Math.round((1 - b.price / b.old) * 100) : 0; }
+function book(id) { return S.books.find(function (b) { return b.id === id; }); }
+function auth(id) { return S.authors.find(function (a) { return a.id === id; }) || { id: 0, name: 'Unknown', bio: '' }; }
+function gName(id) { var g = GENRES.find(function (x) { return x[0] === id; }); return g ? g[1] : id; }
+function user() { return S.users.find(function (u) { return u.id === S.uid; }) || null; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function eta(city) { return BIG.indexOf(String(city).trim().toLowerCase()) > -1 ? '2 to 3 working days' : '4 to 6 working days'; }
+var tt;
+function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2200); }
+
+function cartLines() { return S.cart.map(function (c) { var b = book(c.id); return b ? { b: b, qty: c.qty } : null; }).filter(Boolean); }
+function totals() {
+  var sub = cartLines().reduce(function (a, l) { return a + l.b.price * l.qty; }, 0);
+  var d = S.voucher === 'READ10' ? Math.round(sub * 0.1) : 0;
+  var del = (sub === 0 || sub - d >= 3000) ? 0 : 200;
+  return { sub: sub, d: d, del: del, total: sub - d + del };
+}
+function cartCount() { return S.cart.reduce(function (a, c) { return a + c.qty; }, 0); }
+function cover(b, cls) { return '<span class="cov ' + (cls || '') + '" style="--h:' + b.hue + '"><span class="ct">' + e(b.title) + '</span><span class="ca">' + e(auth(b.aid).name) + '</span></span>'; }
+
+/* ---------- chrome ---------- */
+function renderChrome(r) {
+  var u = user();
+  var links = '<a href="#authors">Authors</a><a href="#delivery">Delivery</a><a href="#contact">Contact</a><a href="#wishlist">Wishlist (' + S.wish.length + ')</a><a href="#cart">Cart (' + cartCount() + ')</a>' +
+    (u ? '<a href="#orders">My orders</a>' + (u.role === 'admin' ? '<a href="#admin">Admin</a>' : '') + '<a href="#home" data-a="logout">Log out (' + e(u.name.split(' ')[0]) + ')</a>' : '<a href="#login">Log in / Sign up</a>');
+  $('#hdr').innerHTML = '<a class="logo" href="#home">Fictionalogy<small>Books</small></a><form data-f="search"><input id="hq" type="search" placeholder="Search title, author or genre" value="' + e(q) + '" aria-label="Search books"><button type="submit">Search</button></form><div class="links">' + links + '</div>';
+  var cur = r.indexOf('genre-') === 0 ? r.slice(6) : '';
+  $('#cats').innerHTML = '<a href="#home" class="' + (r === 'home' ? 'on' : '') + '">All books</a>' + GENRES.map(function (g) { return '<a href="#genre-' + g[0] + '" class="' + (cur === g[0] ? 'on' : '') + '">' + g[1] + '</a>'; }).join('');
+}
+
+/* ---------- shop views ---------- */
+function card(b) {
+  var d = disc(b), on = S.wish.indexOf(b.id) > -1;
+  return '<div class="pc"><div style="position:relative">' + (d ? '<span class="off">-' + d + '%</span>' : '') + '<button class="heart ' + (on ? 'on' : '') + '" data-a="wish" data-id="' + b.id + '" aria-label="Wishlist" title="Wishlist">' + (on ? '♥' : '♡') + '</button><a href="#book-' + b.id + '" aria-label="' + e(b.title) + '" style="display:block;text-decoration:none">' + cover(b) + '</a></div>' +
+    '<a class="nm" href="#book-' + b.id + '">' + e(b.title) + '</a><a class="au" href="#author-' + b.aid + '">' + e(auth(b.aid).name) + '</a>' +
+    '<div><span class="price">' + money(b.price) + '</span>' + (d ? '<span class="old">' + money(b.old) + '</span>' : '') + '</div>' +
+    '<div class="rate">★ ' + b.rating.toFixed(1) + ' <span class="meta">(' + b.count + ')</span></div>' +
+    '<button data-a="add" data-id="' + b.id + '"' + (b.stock < 1 ? ' disabled' : '') + '>' + (b.stock < 1 ? 'Sold out' : 'Add to cart') + '</button></div>';
+}
+function list(g) {
+  var qq = q.trim().toLowerCase();
+  var l = S.books.filter(function (b) { return (!g || b.genre === g) && (!qq || (b.title + ' ' + auth(b.aid).name + ' ' + gName(b.genre)).toLowerCase().indexOf(qq) > -1); });
+  if (sort === 'low') l.sort(function (a, b) { return a.price - b.price; });
+  else if (sort === 'high') l.sort(function (a, b) { return b.price - a.price; });
+  else if (sort === 'rate') l.sort(function (a, b) { return b.rating - a.rating; });
+  else l.sort(function (a, b) { return b.count - a.count; });
+  return l;
+}
+function gridHtml(g) { var l = list(g); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="card empty">No books match your search.</div>'; }
+function viewHome(g) {
+  var h = g ? '<h1>' + e(gName(g)) + '</h1>' : '<div class="hero"><div><h1>Books for every kind of reader</h1><div class="meta">Free delivery above Rs 3,000. Cash on delivery. Use voucher <b>READ10</b> for 10% off.</div></div><a class="btn" href="#authors">Meet the authors</a></div>';
+  $('#view').innerHTML = h + '<div class="tool"><label for="sort" class="meta" style="margin:0">Sort by</label><select id="sort"><option value="pop">Most popular</option><option value="rate">Best rated</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>' + (q ? '<span class="meta">Results for "' + e(q) + '"</span><button class="ghost sm" data-a="clearq">Clear</button>' : '') + '</div><div id="pg">' + gridHtml(g) + '</div>';
+  $('#sort').value = sort;
+  $('#sort').addEventListener('change', function (ev) { sort = ev.target.value; $('#pg').innerHTML = gridHtml(g); });
+}
+function viewBook(id) {
+  var b = book(id);
+  if (!b) { $('#view').innerHTML = '<div class="card empty">Book not found.</div>'; return; }
+  var rv = S.reviews.filter(function (r) { return r.bid === id; }).slice().reverse();
+  var cm = S.comments.filter(function (c) { return c.bid === id; }).slice().reverse();
+  var d = disc(b), u = user();
+  $('#view').innerHTML = '<p class="meta"><a href="#home">Home</a> / <a href="#genre-' + b.genre + '">' + e(gName(b.genre)) + '</a></p><div class="pd"><div>' + cover(b, 'big') + '</div><div>' +
+    '<h1>' + e(b.title) + '</h1><p style="margin:0">by <a href="#author-' + b.aid + '">' + e(auth(b.aid).name) + '</a></p><div class="rate" style="margin-top:4px">★ ' + b.rating.toFixed(1) + ' <span class="meta">(' + b.count + ' ratings)</span></div>' +
+    '<p style="margin:10px 0"><span class="price" style="font-size:1.7rem">' + money(b.price) + '</span>' + (d ? '<span class="old">' + money(b.old) + '</span> <span class="pill Cancelled">-' + d + '%</span>' : '') + '</p>' +
+    '<p>' + e(b.desc) + '</p><p class="meta">' + e(gName(b.genre)) + ' · ' + b.pages + ' pages · ' + e(b.lang) + ' · ' + b.year + '</p>' +
+    '<p class="meta">' + (b.stock > 0 ? (b.stock < 10 ? 'Only ' + b.stock + ' copies left' : 'In stock') : 'Sold out') + ' · Delivery Rs 200, free above Rs 3,000 · <a href="#delivery">Delivery details</a></p>' +
+    '<div class="row" style="margin:14px 0"><label for="pq" class="meta" style="margin:0">Quantity</label><input id="pq" type="number" min="1" max="' + Math.max(1, b.stock) + '" value="1" style="width:80px"><button data-a="addq" data-id="' + b.id + '"' + (b.stock < 1 ? ' disabled' : '') + '>Add to cart</button><button class="ghost" data-a="buy" data-id="' + b.id + '"' + (b.stock < 1 ? ' disabled' : '') + '>Buy now</button><button class="ghost" data-a="wish" data-id="' + b.id + '">' + (S.wish.indexOf(b.id) > -1 ? '♥ Saved' : '♡ Save') + '</button></div></div></div>' +
+    '<div class="card" style="margin-top:22px"><h2>Our review</h2><div class="edit">' + e(b.edit) + '</div>' +
+    '<h2 style="margin-top:20px">Reader reviews and ratings (' + rv.length + ')</h2>' + (rv.length ? rv.map(function (r) { return '<div class="fb"><b>' + e(r.name) + '</b> <span class="rate">' + '★'.repeat(r.rating) + '</span> <span class="meta">' + e(r.date) + '</span><div>' + e(r.text) + '</div></div>'; }).join('') : '<p class="meta">No reader reviews yet.</p>') +
+    '<form data-f="review" data-id="' + b.id + '" style="margin-top:14px"><h3>Rate and review this book</h3><div class="g2"><div><label for="rname">Name</label><input id="rname" required maxlength="40" value="' + e(u ? u.name : '') + '"></div><div><label for="rrate">Rating</label><select id="rrate"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div></div><label for="rtext">Your review</label><textarea id="rtext" required maxlength="500"></textarea><p><button type="submit">Submit review</button></p></form></div>' +
+    '<div class="card" style="margin-top:16px"><h2>Comments (' + cm.length + ')</h2>' + (cm.length ? cm.map(function (c) { return '<div class="fb"><b>' + e(c.name) + '</b> <span class="meta">' + e(c.date) + '</span><div>' + e(c.text) + '</div></div>'; }).join('') : '<p class="meta">No comments yet. Ask a question or say hello.</p>') +
+    '<form data-f="comment" data-id="' + b.id + '" style="margin-top:14px"><label for="cname">Name</label><input id="cname" required maxlength="40" value="' + e(u ? u.name : '') + '"><label for="ctext">Comment</label><textarea id="ctext" required maxlength="400"></textarea><p><button type="submit" class="ghost">Post comment</button></p></form></div>';
+}
+function viewAuthors() {
+  $('#view').innerHTML = '<h1>Authors</h1><div class="authors">' + S.authors.map(function (a) {
+    var n = S.books.filter(function (b) { return b.aid === a.id; }).length;
+    return '<a class="card" href="#author-' + a.id + '" style="text-decoration:none;color:var(--fg)"><h3>' + e(a.name) + '</h3><p class="meta" style="margin:0 0 8px">' + e(a.bio) + '</p><span class="rate">' + n + ' book' + (n === 1 ? '' : 's') + '</span></a>';
+  }).join('') + '</div>';
+}
+function viewAuthor(id) {
+  var a = S.authors.find(function (x) { return x.id === id; });
+  if (!a) { $('#view').innerHTML = '<div class="card empty">Author not found.</div>'; return; }
+  var l = S.books.filter(function (b) { return b.aid === id; });
+  $('#view').innerHTML = '<p class="meta"><a href="#authors">Authors</a> / ' + e(a.name) + '</p><h1>' + e(a.name) + '</h1><p class="info">' + e(a.bio) + '</p><h2>Books by ' + e(a.name) + '</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="card empty">No books listed yet.</div>');
+}
+function viewDelivery() {
+  $('#view').innerHTML = '<h1>Delivery</h1><div class="card info"><h3>Charges</h3><p>Delivery costs <b>Rs 200</b> per order. Orders of <b>Rs 3,000 or more</b> (after any voucher) ship free.</p>' +
+    '<h3>How long it takes</h3><ul><li>Karachi, Lahore, Islamabad and Rawalpindi: <b>2 to 3 working days</b></li><li>All other cities: <b>4 to 6 working days</b></li></ul>' +
+    '<h3>Payment</h3><p>Pay <b>cash on delivery</b> when the parcel arrives. Online payment is shown in this demo only and moves no money.</p>' +
+    '<h3>Damaged or wrong book</h3><p>Tell us within 7 days through the <a href="#contact">contact page</a> with your order number and we will replace it.</p>' +
+    '<h3>Tracking</h3><p>Log in and open <a href="#orders">My orders</a> to see if your order is Pending, Packed, Shipped or Delivered.</p></div>';
+}
+function viewContact() {
+  $('#view').innerHTML = '<h1>Contact us</h1><div class="two"><form class="card" data-f="contact"><div class="g2"><div><label for="mn">Name</label><input id="mn" required maxlength="60"></div><div><label for="me">Email</label><input id="me" type="email" required></div></div><label for="mm">Message</label><textarea id="mm" required style="min-height:140px"></textarea><p><button type="submit">Send message</button></p><p class="note">Your message is saved in the admin panel of this demo.</p></form>' +
+    '<div class="card info"><h3>Reach us</h3><p>Email<br><b>hello@example.com</b></p><p>Phone / WhatsApp<br><b>0300 0000000</b></p><p>Address<br><b>Demo Street, Karachi</b></p><p class="meta">These are sample details for a practice site.</p><p>Hours<br><b>Mon to Sat, 10am to 6pm</b></p></div></div>';
+}
+function viewCart() {
+  var ls = cartLines(), t = totals();
+  if (!ls.length) { $('#view').innerHTML = '<div class="card empty"><h2>Your cart is empty</h2><p><a class="btn" href="#home">Browse books</a></p></div>'; return; }
+  $('#view').innerHTML = '<h1>Shopping cart</h1><div class="two"><div class="card">' + ls.map(function (l) {
+    return '<div class="line"><a href="#book-' + l.b.id + '" aria-label="' + e(l.b.title) + '" style="text-decoration:none">' + cover(l.b) + '</a><div class="grow"><a href="#book-' + l.b.id + '" style="color:var(--fg);text-decoration:none;font-weight:600">' + e(l.b.title) + '</a><div class="meta">' + e(auth(l.b.aid).name) + '</div><div class="price">' + money(l.b.price) + '</div></div>' +
+      '<div class="qty"><button class="ghost sm" data-a="dec" data-id="' + l.b.id + '" aria-label="Less">−</button><b>' + l.qty + '</b><button class="ghost sm" data-a="inc" data-id="' + l.b.id + '" aria-label="More">+</button></div><button class="danger sm" data-a="rm" data-id="' + l.b.id + '">Remove</button></div>';
+  }).join('') + '</div><div class="card sum"><h3>Order summary</h3><div><span>Subtotal</span><span>' + money(t.sub) + '</span></div>' + (t.d ? '<div><span>Voucher READ10</span><span>− ' + money(t.d) + '</span></div>' : '') + '<div><span>Delivery</span><span>' + (t.del ? money(t.del) : 'Free') + '</span></div><div class="t"><span>Total</span><span>' + money(t.total) + '</span></div>' +
+    '<form data-f="voucher" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="vc" placeholder="Voucher code" value="' + e(S.voucher) + '"><button type="submit" class="ghost">Apply</button></form><p class="note">Try READ10.</p><p><a class="btn" href="#checkout" style="display:block">Proceed to checkout</a></p></div></div>';
+}
+function viewCheckout() {
+  var u = user(), ls = cartLines(), t = totals();
+  if (!ls.length) { location.hash = 'cart'; return; }
+  if (!u) { afterLogin = 'checkout'; location.hash = 'login'; toast('Please log in to place your order'); return; }
+  $('#view').innerHTML = '<h1>Checkout</h1><div class="two"><form class="card" data-f="checkout"><h3>Delivery details</h3><div class="g2"><div><label for="cn">Full name</label><input id="cn" required value="' + e(u.name) + '"></div><div><label for="cp">Phone</label><input id="cp" required inputmode="tel" placeholder="03xx xxxxxxx"></div><div><label for="cc">City</label><input id="cc" required value="Karachi"></div><div><label>Estimated delivery</label><div id="eta" style="padding:9px 0"><b>' + eta('Karachi') + '</b></div></div></div><label for="ca">Full address</label><textarea id="ca" required></textarea>' +
+    '<h3 style="margin-top:18px">Payment</h3><label class="row" style="font-weight:500"><input type="radio" name="pay" value="Cash on delivery" checked style="width:auto"> Cash on delivery</label><label class="row" style="font-weight:500"><input type="radio" name="pay" value="Online (demo)" style="width:auto"> Online payment (demo, no money moves)</label><p class="note">Never type real card numbers into a practice site.</p><p><button type="submit">Place order</button></p></form>' +
+    '<div class="card sum"><h3>Your books</h3>' + ls.map(function (l) { return '<div><span>' + l.qty + ' × ' + e(l.b.title) + '</span><span>' + money(l.b.price * l.qty) + '</span></div>'; }).join('') + (t.d ? '<div><span>Voucher</span><span>− ' + money(t.d) + '</span></div>' : '') + '<div><span>Delivery</span><span>' + (t.del ? money(t.del) : 'Free') + '</span></div><div class="t"><span>Total</span><span>' + money(t.total) + '</span></div></div></div>';
+  $('#cc').addEventListener('input', function (ev) { $('#eta').innerHTML = '<b>' + eta(ev.target.value) + '</b>'; });
+}
+function viewLogin() {
+  $('#view').innerHTML = '<div class="g2" style="max-width:760px"><form class="card" data-f="login"><h2>Log in</h2><label for="le">Email</label><input id="le" type="email" required><label for="lp">Password</label><input id="lp" type="password" required><p><button type="submit">Log in</button></p><p class="note">Admin demo: admin@demo.pk / admin123</p></form>' +
+    '<form class="card" data-f="signup"><h2>Create account</h2><label for="sn">Name</label><input id="sn" required><label for="se">Email</label><input id="se" type="email" required><label for="sp">Password</label><input id="sp" type="password" required minlength="4"><p><button type="submit" class="ghost">Sign up</button></p><p class="note">Practice site only. Do not use a real password.</p></form></div>';
+}
+function viewOrders() {
+  var u = user();
+  if (!u) { afterLogin = 'orders'; location.hash = 'login'; return; }
+  var os = S.orders.filter(function (o) { return o.uid === u.id; }).slice().reverse();
+  $('#view').innerHTML = '<h1>My orders</h1>' + (os.length ? os.map(function (o) {
+    return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>Order #' + o.id + '</b><span class="pill ' + o.status + '">' + o.status + '</span></div><div class="meta">' + e(o.date) + ' · ' + e(o.pay) + ' · ' + e(o.city) + ' · arrives in ' + e(o.eta) + '</div>' +
+      o.items.map(function (i) { return '<div class="row" style="justify-content:space-between"><span>' + i.qty + ' × ' + e(i.title) + '</span><span>' + money(i.price * i.qty) + '</span></div>'; }).join('') +
+      '<div class="row" style="justify-content:space-between;margin-top:6px"><b>Total ' + money(o.total) + '</b>' + (o.status === 'Pending' ? '<button class="danger sm" data-a="cancel" data-id="' + o.id + '">Cancel order</button>' : '') + '</div></div>';
+  }).join('') : '<div class="card empty">You have no orders yet. <a href="#home">Browse books</a></div>');
+}
+function viewDone(id) {
+  var o = S.orders.find(function (x) { return x.id === id; });
+  $('#view').innerHTML = o ? '<div class="card" style="max-width:560px"><h1>Order placed</h1><p>Thank you, ' + e(o.name) + '. Your order number is <b>#' + o.id + '</b>.</p><p class="meta">Total ' + money(o.total) + ' · ' + e(o.pay) + ' · to ' + e(o.address) + ', ' + e(o.city) + '<br>Expected in ' + e(o.eta) + '.</p><p class="row"><a class="btn" href="#orders">View my orders</a><a class="btn ghost" href="#home">Keep browsing</a></p></div>' : '<div class="card empty">Order not found.</div>';
+}
+function viewWish() {
+  var l = S.wish.map(book).filter(Boolean);
+  $('#view').innerHTML = '<h1>Wishlist</h1>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="card empty">Tap the heart on a book to save it here.</div>');
+}
+
+/* ---------- admin ---------- */
+function viewAdmin() {
+  var u = user();
+  if (!u || u.role !== 'admin') { $('#view').innerHTML = '<div class="card empty">Admin only. <a href="#login">Log in</a> with the demo admin account.</div>'; return; }
+  var tabs = [['over', 'Overview'], ['books', 'Books'], ['ords', 'Orders'], ['msgs', 'Messages (' + S.messages.length + ')'], ['fb', 'Reviews and comments']];
+  var h = '<h1>Admin</h1><div class="tabs">' + tabs.map(function (t) { return '<button data-a="tab" data-t="' + t[0] + '" class="' + (adminTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>', b = '';
+  if (adminTab === 'over') {
+    var rev = S.orders.filter(function (o) { return o.status !== 'Cancelled'; }).reduce(function (a, o) { return a + o.total; }, 0);
+    var low = S.books.filter(function (x) { return x.stock < 10; });
+    b = '<div class="stats"><div class="card stat"><b>' + S.orders.length + '</b><span class="meta">Orders</span></div><div class="card stat"><b>' + money(rev) + '</b><span class="meta">Sales (not cancelled)</span></div><div class="card stat"><b>' + S.books.length + '</b><span class="meta">Books</span></div><div class="card stat"><b>' + S.reviews.length + '</b><span class="meta">Reader reviews</span></div></div><div class="card"><h3>Low stock (under 10)</h3>' + (low.length ? low.map(function (x) { return '<div>' + e(x.title) + ' <span class="pill Cancelled">' + x.stock + ' left</span></div>'; }).join('') : '<span class="meta">Nothing running low.</span>') + '</div>';
+  } else if (adminTab === 'books') {
+    b = editing ? bookForm() : '<p><button data-a="newb">Add book</button></p><div class="card tw"><table><tr><th>Book</th><th>Author</th><th>Genre</th><th>Price</th><th>Stock</th><th></th></tr>' + S.books.map(function (x) {
+      return '<tr><td>' + e(x.title) + '</td><td>' + e(auth(x.aid).name) + '</td><td>' + e(gName(x.genre)) + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + x.stock + '</td><td><div class="row"><button class="ghost sm" data-a="editb" data-id="' + x.id + '">Edit</button><button class="danger sm" data-a="delb" data-id="' + x.id + '">Delete</button></div></td></tr>';
+    }).join('') + '</table></div>';
+  } else if (adminTab === 'ords') {
+    b = '<div class="card tw">' + (S.orders.length ? '<table><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr>' + S.orders.slice().reverse().map(function (o) {
+      return '<tr><td class="n">#' + o.id + '<div class="meta">' + e(o.date) + '</div></td><td>' + e(o.name) + '<div class="meta">' + e(o.phone) + ', ' + e(o.city) + '</div></td><td class="n">' + money(o.total) + '</td><td>' + e(o.pay) + '</td><td><select data-a="status" data-id="' + o.id + '" aria-label="Order status">' + ['Pending', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map(function (s) { return '<option' + (s === o.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td></tr>';
+    }).join('') + '</table>' : '<span class="meta">No orders yet. Place one as a customer and it will show up here.</span>') + '</div>';
+  } else if (adminTab === 'msgs') {
+    b = '<div class="card">' + (S.messages.length ? S.messages.slice().reverse().map(function (m) { return '<div class="fb"><b>' + e(m.name) + '</b> <span class="meta">' + e(m.email) + ' · ' + e(m.date) + '</span><div>' + e(m.text) + '</div><p style="margin:8px 0 0"><button class="danger sm" data-a="delmsg" data-id="' + m.id + '">Delete</button></p></div>'; }).join('') : '<span class="meta">No messages yet. Send one from the Contact page.</span>') + '</div>';
+  } else {
+    var rows = S.reviews.map(function (r) { return { k: 'rev', id: r.id, bid: r.bid, name: r.name, text: r.text, extra: '★'.repeat(r.rating), date: r.date }; })
+      .concat(S.comments.map(function (c) { return { k: 'com', id: c.id, bid: c.bid, name: c.name, text: c.text, extra: 'comment', date: c.date }; }));
+    b = '<div class="card">' + (rows.length ? rows.map(function (r) { var bk = book(r.bid); return '<div class="fb"><b>' + e(r.name) + '</b> <span class="rate">' + r.extra + '</span> <span class="meta">on ' + e(bk ? bk.title : 'deleted book') + ' · ' + e(r.date) + '</span><div>' + e(r.text) + '</div><p style="margin:8px 0 0"><button class="danger sm" data-a="delfb" data-k="' + r.k + '" data-id="' + r.id + '">Delete</button></p></div>'; }).join('') : '<span class="meta">Nothing here yet.</span>') + '</div>';
+  }
+  $('#view').innerHTML = h + b;
+}
+function bookForm() {
+  var x = editing === 'new' ? { title: '', aid: 0, genre: 'fiction', price: '', old: '', stock: 10, pages: 200, lang: 'English', year: 2026, hue: 190, desc: '', edit: '' } : book(editing);
+  var an = x.aid ? auth(x.aid).name : '';
+  return '<form class="card" data-f="book"><h3>' + (editing === 'new' ? 'New book' : 'Edit book') + '</h3><label for="bt">Title</label><input id="bt" required value="' + e(x.title) + '"><div class="g2"><div><label for="ba">Author name</label><input id="ba" required list="al" value="' + e(an) + '"><datalist id="al">' + S.authors.map(function (a) { return '<option value="' + e(a.name) + '">'; }).join('') + '</datalist></div><div><label for="bg">Genre</label><select id="bg">' + GENRES.map(function (g) { return '<option value="' + g[0] + '"' + (g[0] === x.genre ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="bp">Price (Rs)</label><input id="bp" type="number" min="1" required value="' + x.price + '"></div><div><label for="bo">Old price (Rs)</label><input id="bo" type="number" min="0" value="' + x.old + '"></div><div><label for="bs">Stock</label><input id="bs" type="number" min="0" required value="' + x.stock + '"></div><div><label for="bpg">Pages</label><input id="bpg" type="number" min="1" value="' + x.pages + '"></div><div><label for="bl">Language</label><input id="bl" value="' + e(x.lang) + '"></div><div><label for="by">Year</label><input id="by" type="number" value="' + x.year + '"></div></div>' +
+    '<label for="bd">Description</label><textarea id="bd">' + e(x.desc) + '</textarea><label for="be">Our review</label><textarea id="be">' + e(x.edit) + '</textarea><p class="row"><button type="submit">Save book</button><button type="button" class="ghost" data-a="cancelb">Cancel</button></p></form>';
+}
+
+/* ---------- router ---------- */
+function route() {
+  var r = location.hash.slice(1) || 'home', m;
+  renderChrome(r);
+  if (r === 'home') viewHome(null);
+  else if ((m = r.match(/^genre-(.+)$/))) viewHome(m[1]);
+  else if ((m = r.match(/^book-(\d+)$/))) viewBook(Number(m[1]));
+  else if (r === 'authors') viewAuthors();
+  else if ((m = r.match(/^author-(\d+)$/))) viewAuthor(Number(m[1]));
+  else if (r === 'delivery') viewDelivery();
+  else if (r === 'contact') viewContact();
+  else if (r === 'cart') viewCart();
+  else if (r === 'checkout') viewCheckout();
+  else if (r === 'login') viewLogin();
+  else if (r === 'orders') viewOrders();
+  else if ((m = r.match(/^order-(\d+)$/))) viewDone(Number(m[1]));
+  else if (r === 'wishlist') viewWish();
+  else if (r === 'admin') viewAdmin();
+  else viewHome(null);
+}
+window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
+
+/* ---------- actions ---------- */
+function addToCart(id, n) {
+  var b = book(id), c = S.cart.find(function (x) { return x.id === id; }), have = c ? c.qty : 0;
+  if (!b || b.stock < 1) return false;
+  if (have + n > b.stock) { toast('Only ' + b.stock + ' in stock'); return false; }
+  if (c) c.qty += n; else S.cart.push({ id: id, qty: n });
+  save(); return true;
+}
+function armed(btn) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = '1'; var old = btn.textContent; btn.textContent = 'Sure?';
+  setTimeout(function () { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; } }, 3000);
+  return false;
+}
+function qtyVal() { return Math.max(1, parseInt($('#pq').value, 10) || 1); }
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-a]'); if (!t || t.tagName === 'SELECT') return;
+  var a = t.dataset.a, id = Number(t.dataset.id);
+  if (a === 'add') { if (addToCart(id, 1)) { renderChrome(location.hash.slice(1) || 'home'); toast('Added to cart'); } }
+  else if (a === 'addq') { if (addToCart(id, qtyVal())) { renderChrome(location.hash.slice(1)); toast('Added to cart'); } }
+  else if (a === 'buy') { if (addToCart(id, qtyVal())) location.hash = 'checkout'; }
+  else if (a === 'wish') { var i = S.wish.indexOf(id); if (i > -1) S.wish.splice(i, 1); else S.wish.push(id); save(); route(); }
+  else if (a === 'clearq') { q = ''; route(); }
+  else if (a === 'inc') { addToCart(id, 1); route(); }
+  else if (a === 'dec') { var c = S.cart.find(function (x) { return x.id === id; }); if (c) { c.qty--; if (c.qty < 1) S.cart = S.cart.filter(function (x) { return x.id !== id; }); } save(); route(); }
+  else if (a === 'rm') { S.cart = S.cart.filter(function (x) { return x.id !== id; }); save(); route(); }
+  else if (a === 'logout') { S.uid = null; save(); toast('Logged out'); }
+  else if (a === 'cancel') { var o = S.orders.find(function (x) { return x.id === id; }); if (o && o.status === 'Pending') { o.status = 'Cancelled'; o.items.forEach(function (it) { var b = book(it.id); if (b) b.stock += it.qty; }); save(); route(); toast('Order cancelled'); } }
+  else if (a === 'tab') { adminTab = t.dataset.t; editing = null; viewAdmin(); }
+  else if (a === 'newb') { editing = 'new'; viewAdmin(); }
+  else if (a === 'editb') { editing = id; viewAdmin(); }
+  else if (a === 'cancelb') { editing = null; viewAdmin(); }
+  else if (a === 'delb') { if (!armed(t)) return; S.books = S.books.filter(function (b) { return b.id !== id; }); S.cart = S.cart.filter(function (c) { return c.id !== id; }); S.wish = S.wish.filter(function (w) { return w !== id; }); save(); viewAdmin(); toast('Book deleted'); }
+  else if (a === 'delmsg') { if (!armed(t)) return; S.messages = S.messages.filter(function (m) { return m.id !== id; }); save(); viewAdmin(); }
+  else if (a === 'delfb') { if (!armed(t)) return; if (t.dataset.k === 'rev') S.reviews = S.reviews.filter(function (r) { return r.id !== id; }); else S.comments = S.comments.filter(function (c) { return c.id !== id; }); save(); viewAdmin(); toast('Deleted'); }
+});
+document.addEventListener('change', function (ev) {
+  var s = ev.target; if (s.dataset.a !== 'status') return;
+  var o = S.orders.find(function (x) { return x.id === Number(s.dataset.id); });
+  if (o) {
+    if (s.value === 'Cancelled' && o.status !== 'Cancelled') o.items.forEach(function (i) { var b = book(i.id); if (b) b.stock += i.qty; });
+    if (o.status === 'Cancelled' && s.value !== 'Cancelled') o.items.forEach(function (i) { var b = book(i.id); if (b) b.stock = Math.max(0, b.stock - i.qty); });
+    o.status = s.value; save(); toast('Order #' + o.id + ' is now ' + s.value);
+  }
+});
+document.addEventListener('submit', function (ev) {
+  var f = ev.target; ev.preventDefault(); var k = f.dataset.f;
+  if (k === 'search') { q = $('#hq').value; if (location.hash.slice(1) === 'home' || !location.hash) route(); else location.hash = 'home'; }
+  else if (k === 'voucher') { var v = $('#vc').value.trim().toUpperCase(); if (v === 'READ10' || v === '') { S.voucher = v; save(); route(); toast(v ? 'Voucher applied' : 'Voucher removed'); } else toast('That voucher code is not valid'); }
+  else if (k === 'review') {
+    var id = Number(f.dataset.id), r = Number($('#rrate').value), b = book(id);
+    S.reviews.push({ id: S.nextReview++, bid: id, name: $('#rname').value.trim(), rating: r, text: $('#rtext').value.trim(), date: today() });
+    b.rating = (b.rating * b.count + r) / (b.count + 1); b.count++; save(); route(); toast('Thanks for your review');
+  }
+  else if (k === 'comment') { S.comments.push({ id: S.nextComment++, bid: Number(f.dataset.id), name: $('#cname').value.trim(), text: $('#ctext').value.trim(), date: today() }); save(); route(); toast('Comment posted'); }
+  else if (k === 'contact') { S.messages.push({ id: S.nextMsg++, name: $('#mn').value.trim(), email: $('#me').value.trim(), text: $('#mm').value.trim(), date: today() }); save(); f.reset(); toast('Message sent. We will reply soon.'); }
+  else if (k === 'signup') {
+    var em = $('#se').value.trim().toLowerCase();
+    if (S.users.some(function (u) { return u.email === em; })) { toast('That email already has an account'); return; }
+    var u = { id: S.nextUser++, name: $('#sn').value.trim(), email: em, pass: $('#sp').value, role: 'customer' };
+    S.users.push(u); S.uid = u.id; save(); goAfter(); toast('Account created');
+  }
+  else if (k === 'login') {
+    var u2 = S.users.find(function (x) { return x.email === $('#le').value.trim().toLowerCase() && x.pass === $('#lp').value; });
+    if (!u2) { toast('Wrong email or password'); return; }
+    S.uid = u2.id; save(); goAfter(); toast('Welcome, ' + u2.name);
+  }
+  else if (k === 'checkout') {
+    var ls = cartLines(), t = totals(), us = user();
+    for (var i = 0; i < ls.length; i++) { if (ls[i].qty > ls[i].b.stock) { toast(ls[i].b.title + ' has only ' + ls[i].b.stock + ' left'); return; } }
+    var city = $('#cc').value.trim();
+    var o = { id: S.nextOrder++, uid: us.id, name: $('#cn').value.trim(), phone: $('#cp').value.trim(), city: city, address: $('#ca').value.trim(), pay: f.querySelector('input[name=pay]:checked').value, status: 'Pending', date: today(), eta: eta(city), subtotal: t.sub, discount: t.d, delivery: t.del, total: t.total,
+      items: ls.map(function (l) { return { id: l.b.id, title: l.b.title, price: l.b.price, qty: l.qty }; }) };
+    ls.forEach(function (l) { l.b.stock -= l.qty; });
+    S.orders.push(o); S.cart = []; S.voucher = ''; save(); location.hash = 'order-' + o.id;
+  }
+  else if (k === 'book') {
+    var name = $('#ba').value.trim(), au = S.authors.find(function (a) { return a.name.toLowerCase() === name.toLowerCase(); });
+    if (!au) { au = { id: S.nextAuthor++, name: name, bio: 'New author on Fictionalogy.' }; S.authors.push(au); }
+    var d = { title: $('#bt').value.trim(), aid: au.id, genre: $('#bg').value, price: Number($('#bp').value), old: Number($('#bo').value) || Number($('#bp').value), stock: Number($('#bs').value), pages: Number($('#bpg').value) || 0, lang: $('#bl').value.trim() || 'English', year: Number($('#by').value) || 2026, desc: $('#bd').value.trim(), edit: $('#be').value.trim() };
+    if (editing === 'new') S.books.push(Object.assign({ id: S.nextBook++, rating: 4.0, count: 0, hue: Math.floor(Math.random() * 360) }, d));
+    else Object.assign(book(editing), d);
+    save(); editing = null; viewAdmin(); toast('Book saved');
+  }
+});
+function goAfter() { var to = afterLogin; afterLogin = null; if (to) location.hash = to; else if (location.hash.slice(1) === 'login') location.hash = 'home'; else route(); }
+route();
+</script>
+
+</body>
+</html>
